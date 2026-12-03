@@ -1,561 +1,478 @@
-'use client'
-// File: pages/index.js
-import Head from 'next/head';
-import { motion } from 'framer-motion';
-import { useState } from 'react';
+import type { ReactNode } from "react";
+import { CheckoutBoard, PlatformBoard } from "@/components/boards";
+import { Menu } from "@/components/menu";
+
+const roles = [
+  {
+    title: "Senior QA Engineer",
+    org: "Gen Digital Inc, Tempe, AZ",
+    dates: "Apr 2025 – Present",
+    points: [
+      "Sole QA engineer for end-to-end testing across Android, iOS, and macOS — the only tester covering all three platforms for Gen Digital's consumer product portfolio.",
+      "Lead mobile testing for iOS and Android, covering functional, regression, and device-compatibility testing on real devices and cloud device farms.",
+      "Own macOS desktop application testing, validating installation, upgrade, uninstallation, and subscription flows across supported macOS versions.",
+      "Drive UI regression for checkout and e-store flows across Norton, Avast, Avira, and AVG.",
+      "Validate end-to-end purchase journeys — cart, payment, subscription activation, auto-renewal, and refunds — across web and in-app e-store experiences.",
+      "Use Datadog for log analysis, dashboards, and alerting to triage failures in staging and production and speed root-cause identification.",
+      "Lead test execution and defect lifecycle management across Scrum teams, driving resolution with internal and external stakeholders.",
+      "Architect automated test suites for scalable, high-availability applications using Selenium, JUnit, and TestNG with Page Factory and data-driven patterns.",
+      "Automate SOAP, REST, and GraphQL validation with SoapUI, ReadyAPI, Postman, and REST Assured, using Groovy for advanced assertions.",
+      "Design test plans, scenarios, and deliverables in Agile teams to keep functional coverage complete.",
+      "Integrate automation with CI/CD (Jenkins, TeamCity, Maven, GitHub) for build verification and deployment gates.",
+      "Execute cross-platform testing on Windows, macOS, iOS, and Android in real-device and cloud environments (AWS, Azure, Sauce Labs, Selenium Grid).",
+      "Run load and performance testing with JMeter and LoadRunner, then work with DevOps to remove bottlenecks.",
+      "Validate backend data with SQL on Oracle and PostgreSQL to confirm integrity and reporting accuracy.",
+    ],
+  },
+  {
+    title: "Software Development Engineer in Test",
+    org: "Principal Healthcare, Des Moines, IA",
+    dates: "Jan 2023 – Mar 2025",
+    points: [
+      "Test automation lead for Guidewire Policy Center and Datahub, building frameworks from scratch for Commercial Lines Transformation.",
+      "Built BDD frameworks with Cucumber, Gherkin, and Java so scenarios stayed readable for business stakeholders.",
+      "Designed data-driven and keyword-driven frameworks with Selenium WebDriver, TestNG, and Maven, cutting regression execution time by 60%.",
+      "Maintained Selenium Grid for parallel cross-browser testing (Chrome, Firefox, Safari) across desktop, tablet, and mobile.",
+      "Set up Jenkins CI/CD, including master/slave configuration, Commit through Smoke job orchestration, and GitHub webhook integration.",
+      "Managed AWS test infrastructure, including EC2 deployment and Elastic Load Balancer configuration.",
+      "Worked with business analysts and developers in Agile ceremonies to clarify requirements, define test strategy, and validate acceptance criteria.",
+    ],
+  },
+  {
+    title: "QA / Selenium Automation Tester",
+    org: "Cognizant, India",
+    dates: "Sep 2020 – Jul 2022",
+    points: [
+      "Turned business requirements into test plans, strategies, and automated cases in HP ALM and Selenium.",
+      "Built iOS and Android automation frameworks with Appium, Cucumber, and JavaScript to expand mobile coverage.",
+      "Applied BDD/TDD with Cucumber and Gherkin, writing step definitions that were easier to maintain and share.",
+      "Automated REST, SOAP, and XML API tests with REST Assured, SoapUI, and Postman across financial system integrations.",
+      "Ran distributed automation through Selenium Grid and Jenkins as part of the continuous integration pipeline.",
+      "Executed functional, system, integration, and regression testing for web-based reporting applications.",
+    ],
+  },
+  {
+    title: "QA Engineer – SDET",
+    org: "Omega Healthcare, India",
+    dates: "Jun 2019 – Aug 2020",
+    points: [
+      "Designed a hybrid automation framework with Selenium WebDriver, TestNG, and Maven, increasing test coverage by 40%.",
+      "Built API suites for REST services and XML/SOAP validation with SoapUI and Postman.",
+      "Checked report accuracy and data consistency with SQL on SQL Server and Oracle.",
+      "Ran cross-browser testing on Safari, Firefox, IE, and Chrome using HTML IDs and XPath in Selenium WebDriver.",
+      "Tracked defects in JIRA and supported product launches with end-to-end testing.",
+    ],
+  },
+];
+
+const skillGroups = [
+  {
+    name: "Test automation",
+    items: ["Selenium WebDriver", "Appium", "UFT/QTP", "Cucumber", "BDD/TDD", "PageFactory", "TestNG", "JUnit"],
+  },
+  {
+    name: "Performance",
+    items: ["JMeter", "LoadRunner", "AWS Load Balancer", "Stress and load testing", "Bottleneck analysis"],
+  },
+  {
+    name: "Cloud and mobile",
+    items: ["AWS (EC2, ELB)", "Azure", "Sauce Labs", "iOS", "Android", "macOS", "Cross-browser testing"],
+  },
+  {
+    name: "Languages",
+    items: ["Java", "Python", "C#", "C++", "SQL", "VB.NET", "ASP.NET", "JavaScript", "Node.js", "HTML5"],
+  },
+  {
+    name: "Tools",
+    items: ["JIRA", "HP ALM/Quality Center", "Eclipse", "Firebug", "FirePath"],
+  },
+  {
+    name: "API testing",
+    items: ["REST Assured", "Postman", "SoapUI", "ReadyAPI", "Groovy", "REST", "SOAP", "GraphQL"],
+  },
+  {
+    name: "CI/CD",
+    items: ["Jenkins", "TeamCity", "Hudson", "Maven", "ANT", "Git", "GitHub", "Git hooks", "Selenium Grid"],
+  },
+  {
+    name: "Observability",
+    items: ["Datadog", "Log analysis", "Dashboards", "Alerting", "Performance monitoring"],
+  },
+  {
+    name: "Databases",
+    items: ["Oracle", "PostgreSQL", "SQL Server", "DB2", "MongoDB"],
+  },
+  {
+    name: "Platforms",
+    items: ["Windows", "macOS", "Linux/Unix", "Android", "iOS"],
+  },
+];
+
+const signals = [
+  { where: "Staging", kind: "Logs", note: "Read a failed run back to the service that broke." },
+  { where: "Staging", kind: "Dashboards", note: "Watch checkout and e-store health before a build moves." },
+  { where: "Production", kind: "Alerts", note: "Catch a regression after release, not in the next sprint." },
+  { where: "Production", kind: "Monitoring", note: "Tie a customer-facing failure to a cause the team can fix." },
+];
+
+const pipeline = ["Commit", "Component", "Assembly", "Deploy", "Smoke"];
+
+function Card({
+  id,
+  eyebrow,
+  title,
+  meta,
+  children,
+  className = "",
+}: {
+  id?: string;
+  eyebrow: string;
+  title: string;
+  meta: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <article id={id} className={`scroll-mt-24 rounded-[28px] border border-[var(--line)] bg-[var(--card)] p-3 transition-colors hover:border-[var(--signal)]/50 ${className}`}>
+      <div className="rounded-[22px] border border-[var(--line)] bg-[var(--paper)] p-4 md:p-5">
+        {children}
+      </div>
+      <div className="px-3 pb-3 pt-5 md:px-4">
+        <p className="text-[11px] tracking-[0.2em] uppercase text-[var(--muted)]">{eyebrow}</p>
+        <h3 className="mt-2 font-serif text-4xl tracking-tight">{title}</h3>
+        <p className="mt-2 text-sm text-[var(--muted)]">{meta}</p>
+      </div>
+    </article>
+  );
+}
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState('about');
-
-  const fadeIn = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
-  };
-
-  const staggerContainer = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const skillItem = {
-    hidden: { opacity: 0, x: -20 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.4 } }
-  };
-
-  const experienceItem = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-100 via-pink-50 to-sky-50 text-gray-800 relative overflow-hidden">
-      <Head>
-        <title>Renuka Reddy Pasam - Senior QA Engineer Portfolio</title>
-        <meta name="description" content="Portfolio of Renuka Reddy Pasam, Senior QA Engineer specializing in automation, API testing, and performance testing." />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
+    <div className="min-h-screen">
+      <a href="#work" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-[var(--panel)] focus:px-3 focus:py-2">
+        Skip to content
+      </a>
+      <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--paper)]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1120px] items-center justify-between px-5 py-4 md:px-8">
+          <a href="#work" className="flex items-center gap-3" aria-label="Renuka Reddy Pasam, home">
+            <span className="signal-dot h-2.5 w-2.5 rounded-full bg-[var(--signal)]" />
+            <span className="font-serif text-xl tracking-tight md:text-2xl">Renuka Reddy Pasam<span className="text-[var(--signal)]">.</span></span>
+          </a>
+          <Menu />
+        </div>
+      </header>
 
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_1px_1px,rgba(59,130,246,0.22)_1px,transparent_0)] [background-size:32px_32px]" />
-        <div className="absolute -top-24 -left-20 h-72 w-72 rounded-full bg-sky-300/45 blur-3xl" />
-        <div className="absolute top-1/3 -right-20 h-72 w-72 rounded-full bg-pink-300/40 blur-3xl" />
-      </div>
-      <div className="max-w-6xl mx-auto px-4 py-8 md:py-10 relative z-10">
-        <nav className="flex flex-col md:flex-row justify-between items-center mb-12 md:mb-16 p-4 md:p-5 bg-white/70 backdrop-blur-md rounded-2xl border border-sky-100 shadow-lg">
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="flex items-center space-x-4 mb-6 md:mb-0"
-          >
-            <motion.div
-              whileHover={{ scale: 1.1 }}
-              className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-2xl font-bold"
-            >
-              RP
-            </motion.div>
-            <div>
-              <h1 className="text-2xl md:text-3xl font-bold">Renuka Reddy Pasam</h1>
-              <p className="text-blue-700">Senior QA Engineer</p>
-            </div>
-          </motion.div>
-          
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3, duration: 0.5 }}
-            className="flex flex-wrap justify-center gap-6"
-          >
-            {['about', 'skills', 'experience', 'education', 'contact'].map((tab) => (
-              <motion.button
-                key={tab}
-                whileHover={{ y: -3 }}
-                whileTap={{ scale: 0.95 }}
-                className={`capitalize px-2 py-1 transition-colors duration-200 ${activeTab === tab ? 'text-blue-700 border-b-2 border-blue-500 font-medium' : 'text-gray-600 hover:text-gray-900'}`}
-                onClick={() => setActiveTab(tab)}
-              >
-                {tab}
-              </motion.button>
-            ))}
-          </motion.div>
-        </nav>
-
-        <main>
-          {activeTab === 'about' && (
-            <motion.section
-              initial="hidden"
-              animate="visible"
-              variants={fadeIn}
-              className="mb-20 rounded-2xl border border-sky-100 bg-white/75 backdrop-blur-md shadow-lg p-6 md:p-8"
-            >
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-                <div className="md:col-span-2">
-                  <h2 className="text-3xl md:text-4xl font-bold mb-6">Hello, I'm <span className="text-blue-700">Renuka</span></h2>
-                  <motion.p className="text-lg text-gray-700 mb-8 leading-relaxed">
-                  I am a Senior QA Engineer focused on building reliable, high-quality software through thoughtful test strategy and automation. I specialize in UI, API, and performance testing across cloud, on-premise, and hybrid environments. With hands-on experience in Selenium, JMeter, LoadRunner, Jenkins, and Git/GitHub, I partner with cross-functional teams to deliver stable releases and a better user experience.
-                  </motion.p>
-                  
-                  <motion.div 
-                    className="flex flex-wrap gap-4 mb-8"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.4, duration: 0.6 }}
-                  >
-                    <motion.a 
-                      whileHover={{ scale: 1.05, backgroundColor: '#1F2937' }}
-                      href="mailto:pasamrenuka986@gmail.com"
-                      className="px-6 py-3 bg-gray-900 hover:bg-gray-800 text-white rounded-full font-medium flex items-center gap-2 border border-gray-800"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                        <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                      </svg>
-                      Contact Me
-                    </motion.a>
-                    <motion.a 
-                      whileHover={{ scale: 1.05, backgroundColor: '#1F2937' }}
-                      href="https://linkedin.com/in/renukapasam"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-6 py-3 bg-gray-900 hover:bg-gray-800 text-white rounded-full font-medium flex items-center gap-2 border border-gray-800"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"/>
-                      </svg>
-                      LinkedIn
-                    </motion.a>
-                    <motion.a 
-                      whileHover={{ scale: 1.05, backgroundColor: '#1F2937' }}
-                      href="https://renukaportfolio.web.app/"
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="px-6 py-3 bg-gray-900 hover:bg-gray-800 text-white rounded-full font-medium flex items-center gap-2 border border-gray-800"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
-                      </svg>
-                      Portfolio
-                    </motion.a>
-                  </motion.div>
-                </div>
-                
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.2, duration: 0.6 }}
-                  className="bg-white/80 p-6 rounded-2xl border border-sky-100 shadow-xl"
-                >
-                  <h3 className="text-xl font-semibold mb-4 flex items-center text-gray-900">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-blue-300" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2h-1V9a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                    Contact Information
-                  </h3>
-                  <ul className="space-y-3 text-gray-700">
-                    <li className="flex items-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3 text-blue-300" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-                      </svg>
-                      Tempe, Arizona 85283
-                    </li>
-                    <li className="flex items-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3 text-blue-300" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-                      </svg>
-                      779-302-2692
-                    </li>
-                    <li className="flex items-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3 text-blue-300" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                        <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                      </svg>
-                      pasamrenuka986@gmail.com
-                    </li>
-                    <li className="flex items-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3 text-blue-300" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"/>
-                      </svg>
-                      <a href="https://linkedin.com/in/renukapasam" target="_blank" rel="noopener noreferrer" className="hover:text-blue-700 transition-colors duration-200">
-                        linkedin.com/in/renukapasam
-                      </a>
-                    </li>
-                  </ul>
-                </motion.div>
+      <main id="work" className="mx-auto max-w-[1120px] px-5 pb-24 md:px-8">
+        <section className="relative overflow-hidden pb-16 pt-16 md:pb-24 md:pt-28">
+          <div className="hero-orbit pointer-events-none absolute -right-28 -top-16 h-[420px] w-[420px] rounded-full opacity-70" />
+          <div className="relative">
+          <p className="flex items-center gap-3 text-[11px] tracking-[0.22em] uppercase text-[var(--signal)]"><span className="h-px w-10 bg-[var(--signal)]" />Release confidence / 2026</p>
+          <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.9] tracking-[-0.045em] md:text-8xl">
+            I find the break<br /><span className="text-[var(--signal)]">before customers do.</span>
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--muted)] md:text-xl">
+            Senior QA engineer with 6+ years building automation, CI, and the checks around enterprise releases.
+            At Gen Digital I am the only tester covering Android, iOS, and macOS — including checkout and e-store
+            for Norton, Avast, Avira, and AVG.
+          </p>
+          <p className="mt-8 text-xs tracking-[0.18em] uppercase text-[var(--muted)]">
+            Norton · Avast · Avira · AVG
+           </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#ownership" className="rounded-full bg-[var(--signal)] px-5 py-3 text-sm font-medium text-[var(--signal-ink)] transition-transform hover:-translate-y-0.5">Explore the system <span aria-hidden="true">↘</span></a>
+            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="rounded-full border border-[var(--line)] px-5 py-3 text-sm transition-colors hover:border-[var(--signal)] hover:text-[var(--signal)]">Open résumé</a>
+          </div>
+          <div className="mt-14 grid max-w-3xl grid-cols-2 border-y border-[var(--line)] py-5 sm:grid-cols-4">
+            {[['06+', 'years shipping'], ['03', 'platforms owned'], ['04', 'product lines'], ['01', 'release signal']].map(([value, label]) => (
+              <div key={label} className="border-r border-[var(--line)] px-3 first:pl-0 last:border-0">
+                <p className="font-serif text-3xl text-[var(--signal)]">{value}</p>
+                <p className="mt-1 text-[10px] tracking-[0.12em] uppercase text-[var(--muted)]">{label}</p>
               </div>
-            </motion.section>
-          )}
+            ))}
+          </div>
+          </div>
+        </section>
 
-          {activeTab === 'skills' && (
-            <motion.section
-              initial="hidden"
-              animate="visible"
-              variants={fadeIn}
-              className="mb-20 rounded-2xl border border-sky-100 bg-white/75 backdrop-blur-md shadow-lg p-6 md:p-8"
-            >
-              <h2 className="text-3xl font-bold mb-8 text-gray-900">Technical Skills</h2>
-              
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {[
-                  {
-                    title: "Testing & Automation",
-                    icon: (
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                      </svg>
-                    ),
-                    categories: [
-                      {
-                        name: "Test Automation Tools",
-                        skills: ["Selenium WebDriver", "Cypress", "Appium", "TestNG", "JUnit", "Protractor"]
-                      },
-                      {
-                        name: "Modern Testing Frameworks",
-                        skills: ["Cypress Component Testing", "Cypress E2E", "Cypress Studio", "Robot Framework", "PyTest"]
-                      },
-                      {
-                        name: "Performance Testing",
-                        skills: ["JMeter", "Load Runner", "Gatling", "K6", "BlazeMeter"]
-                      },
-                      {
-                        name: "Testing Tools",
-                        skills: ["QTP/UFT", "Postman", "SoapUI", "Firebug", "Selenium Grid", "BrowserStack"]
-                      }
-                    ]
-                  },
-                  {
-                    title: "Programming & Frameworks",
-                    icon: (
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                    ),
-                    categories: [
-                      {
-                        name: "Languages & Frameworks",
-                        skills: ["Python (Django, Flask)", "Java (Spring)", "GoLang (Gin)", "JavaScript (Node.js)"]
-                      },
-                      {
-                        name: "Testing Libraries",
-                        skills: ["Cypress", "Selenium", "RestAssured", "WebDriverIO", "Puppeteer"]
-                      },
-                      {
-                        name: "BDD & Testing",
-                        skills: ["Cucumber", "Cypress-Cucumber", "SpecFlow", "Behave", "Gherkin"]
-                      }
-                    ]
-                  },
-                  {
-                    title: "DevOps & Cloud",
-                    icon: (
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                      </svg>
-                    ),
-                    categories: [
-                      {
-                        name: "Cloud Platforms & Tools",
-                        skills: ["AWS (EC2, S3)", "Azure (DevOps)", "GCP", "Docker", "Kubernetes"]
-                      },
-                      {
-                        name: "CI/CD Tools",
-                        skills: ["Jenkins", "GitLab CI", "CircleCI", "Travis CI", "Azure Pipelines"]
-                      },
-                      {
-                        name: "Build & Version Control",
-                        skills: ["Maven", "ANT", "Gradle", "Git", "SVN"]
-                      }
-                    ]
-                  },
-                  {
-                    title: "Web & API Testing",
-                    icon: (
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                      </svg>
-                    ),
-                    categories: [
-                      {
-                        name: "API Testing Tools",
-                        skills: ["Postman", "SoapUI", "REST Assured", "Swagger", "Karate DSL"]
-                      },
-                      {
-                        name: "Web Technologies",
-                        skills: ["HTML5", "CSS3", "JavaScript", "TypeScript", "React", "Angular"]
-                      },
-                      {
-                        name: "Database & Query",
-                        skills: ["SQL", "MongoDB", "PostgreSQL", "GraphQL"]
-                      }
-                    ]
-                  }
-                ].map((section) => (
-                <motion.div 
-                    key={section.title}
-                  variants={staggerContainer}
-                  initial="hidden"
-                  animate="visible"
-                    className="bg-white/85 rounded-xl p-6 shadow-md border border-sky-100"
-                  >
-                    <h3 className="text-xl font-semibold mb-6 text-blue-700 flex items-center">
-                      {section.icon}
-                      {section.title}
-                    </h3>
-                    <div className="space-y-6">
-                      {section.categories.map((category) => (
-                        <motion.div
-                          key={category.name}
-                        variants={skillItem}
-                          className="bg-white rounded-lg p-4 border border-sky-100"
-                        >
-                          <h4 className="text-sm font-semibold text-blue-700 mb-3">{category.name}</h4>
-                          <div className="flex flex-wrap gap-2">
-                            {category.skills.map((skill) => (
-                              <span
-                        key={skill}
-                                className="px-3 py-1 bg-white hover:bg-blue-50 transition-colors duration-300 rounded-full text-sm text-gray-700 flex items-center shadow-sm border border-sky-100"
-                      >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
-                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                        </svg>
-                        {skill}
+        <section aria-label="Selected work" className="space-y-4">
+          <p className="px-1 text-[11px] tracking-[0.22em] uppercase text-[var(--muted)]">Gen Digital · 2025 – present</p>
+
+          <Card
+            id="ownership"
+            eyebrow="Consumer product portfolio"
+            title="Three platforms, one QA"
+            meta="Gen Digital · Senior QA Engineer · Apr 2025 – Present"
+          >
+            <div className="grid gap-4 md:grid-cols-[1.2fr_0.8fr]">
+              <div>
+                <p className="text-[11px] tracking-[0.18em] uppercase text-[var(--muted)]">Surfaces I cover</p>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {[
+                    ["Android", "Mobile"],
+                    ["iOS", "Mobile"],
+                    ["macOS", "Desktop"],
+                  ].map(([name, kind]) => (
+                    <div key={name} className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] px-3 py-4">
+                      <p className="font-serif text-2xl">{name}</p>
+                      <p className="mt-1 text-xs text-[var(--muted)]">{kind}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {["Norton", "Avast", "Avira", "AVG"].map((brand) => (
+                    <span key={brand} className="rounded-full border border-[var(--line)] bg-[var(--panel)] px-3 py-1 text-sm">
+                      {brand}
                               </span>
                     ))}
                           </div>
-                </motion.div>
-                      ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2 content-start">
+                {[
+                  ["6+", "Years"],
+                  ["3", "Platforms"],
+                  ["4", "Product lines"],
+                  ["1", "QA on all three"],
+                ].map(([value, label]) => (
+                  <div key={label} className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4">
+                    <p className="font-serif text-4xl">{value}</p>
+                    <p className="mt-1 text-xs text-[var(--muted)]">{label}</p>
                     </div>
-                </motion.div>
                 ))}
               </div>
-            </motion.section>
-          )}
+            </div>
+          </Card>
 
-          {activeTab === 'experience' && (
-            <motion.section
-              initial="hidden"
-              animate="visible"
-              variants={fadeIn}
-              className="mb-20 rounded-2xl border border-sky-100 bg-white/75 backdrop-blur-md shadow-lg p-6 md:p-8"
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card
+              id="checkout"
+              eyebrow="UI regression"
+              title="Checkout and e-store"
+              meta="Web and in-app · Norton, Avast, Avira, AVG"
             >
-              <h2 className="text-3xl font-bold mb-8 text-gray-900">Work Experience</h2>
-              
-              <motion.div 
-                variants={staggerContainer}
-                initial="hidden" 
-                animate="visible"
-                className="space-y-8"
-              >
-                <motion.div variants={experienceItem} className="bg-white/85 rounded-xl p-6 md:p-7 border border-sky-100 shadow-sm">
-                  <div className="flex flex-col md:flex-row justify-between mb-5 gap-2">
-                    <div>
-                      <h3 className="text-xl font-semibold text-gray-900">Senior QA Engineer</h3>
-                      <p className="text-blue-700">Gen Digital Inc, Tempe, AZ</p>
-                    </div>
-                    <div className="text-gray-600 font-medium text-sm md:text-base mt-1 md:mt-0">
-                      Apr 2025 - Current
-                    </div>
-                  </div>
-                  <ul className="list-disc list-inside space-y-1.5 text-gray-700 leading-relaxed">
-                    <li>Performed test execution and defect reporting, and collaborated with Scrum and external teams on defect resolution and retesting.</li>
-                    <li>Developed test scenarios and test cases independently to ensure comprehensive functional coverage.</li>
-                    <li>Designed and implemented automated tests for highly scalable, high-availability applications using Selenium, JUnit, and TestNG.</li>
-                    <li>Automated SOAP, REST, and GraphQL service testing using SoapUI, ReadyAPI, Postman, and REST-assured.</li>
-                    <li>Integrated automation frameworks with CI/CD pipelines using Jenkins, TeamCity, Maven, and GitHub.</li>
-                    <li>Conducted testing across Windows, macOS, and mobile platforms in real and virtual environments.</li>
-                    <li><strong>Environment:</strong> AWS, Java, JavaScript, Jenkins, Git, GitHub, Postman, Android, Mobile, iOS, Cucumber, BDD, Agile, Selenium WebDriver, TestNG, Maven, Guidewire, JMeter, LoadRunner.</li>
-                  </ul>
-                </motion.div>
-
-                <motion.div variants={experienceItem} className="bg-white/85 rounded-xl p-6 md:p-7 border border-sky-100 shadow-sm">
-                  <div className="flex flex-col md:flex-row justify-between mb-5 gap-2">
-                    <div>
-                      <h3 className="text-xl font-semibold text-gray-900">Software Development Engineer in Test (SDET)</h3>
-                      <p className="text-blue-700">Principal Healthcare, Des Moines, IA</p>
-                    </div>
-                    <div className="text-gray-600 font-medium text-sm md:text-base mt-1 md:mt-0">
-                      Jan 2023 - Mar 2025
-                    </div>
-                  </div>
-                  <ul className="list-disc list-inside space-y-1.5 text-gray-700 leading-relaxed">
-                    <li>Created automation test scripts using Selenium WebDriver with data-driven framework and Page Factory model</li>
-                    <li>Implemented BDD Framework with Cucumber and developed CI/CD pipelines using Jenkins and Git</li>
-                    <li>Performed cross-browser testing using Selenium Grid on multiple platforms and devices</li>
-                  </ul>
-                </motion.div>
-
-                <motion.div variants={experienceItem} className="bg-white/85 rounded-xl p-6 md:p-7 border border-sky-100 shadow-sm">
-                  <div className="flex flex-col md:flex-row justify-between mb-5 gap-2">
-                    <div>
-                      <h3 className="text-xl font-semibold text-gray-900">QA/Selenium Automation Tester</h3>
-                      <p className="text-blue-700">Cognizant, India</p>
-                    </div>
-                    <div className="text-gray-600 font-medium text-sm md:text-base mt-1 md:mt-0">
-                      Sep 2020 - Jul 2022
-                    </div>
-                  </div>
-                  <ul className="list-disc list-inside space-y-1.5 text-gray-700 leading-relaxed">
-                    <li>Designed test plans and automated tests using Selenium WebDriver and HP ALM</li>
-                    <li>Created iOS and Android test frameworks with APPIUM, Cucumber, and JavaScript</li>
-                    <li>Performed Web Service API testing using SOAP UI & JMeter</li>
-                  </ul>
-                </motion.div>
-
-                <motion.div variants={experienceItem} className="bg-white/85 rounded-xl p-6 md:p-7 border border-sky-100 shadow-sm">
-                  <div className="flex flex-col md:flex-row justify-between mb-5 gap-2">
-                    <div>
-                      <h3 className="text-xl font-semibold text-gray-900">QA Engineer - SDET</h3>
-                      <p className="text-blue-700">Omega Healthcare, India</p>
-                    </div>
-                    <div className="text-gray-600 font-medium text-sm md:text-base mt-1 md:mt-0">
-                      Jun 2019 - Aug 2020
-                    </div>
-                  </div>
-                  <ul className="list-disc list-inside space-y-1.5 text-gray-700 leading-relaxed">
-                    <li>Designed & implemented a Hybrid Test Automation Framework using Selenium WebDriver</li>
-                    <li>Performed API testing for web services using SOAP UI and REST API</li>
-                    <li>Validated reports using complex SQL queries and executed regression tests with QTP</li>
-                  </ul>
-                </motion.div>
-              </motion.div>
-            </motion.section>
-          )}
-
-          {activeTab === 'education' && (
-            <motion.section
-              initial="hidden"
-              animate="visible"
-              variants={fadeIn}
-              className="mb-20 rounded-2xl border border-sky-100 bg-white/75 backdrop-blur-md shadow-lg p-6 md:p-8"
+              <CheckoutBoard />
+            </Card>
+            <Card
+              id="devices"
+              eyebrow="Mobile and desktop"
+              title="Where the build actually runs"
+              meta="Real devices, cloud farms, supported macOS versions"
             >
-              <h2 className="text-3xl font-bold mb-8 text-gray-900">My Education</h2>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <motion.div 
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5 }}
-                  className="bg-white/85 rounded-xl p-6 border border-sky-100 shadow-sm"
-                >
-                  <h3 className="text-xl font-semibold mb-2">Master of Science</h3>
-                  <p className="text-blue-700 mb-2">Computer Science</p>
-                  <p className="text-gray-700">Northern Illinois University - DeKalb, IL</p>
-                </motion.div>
-                
-                <motion.div 
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2, duration: 0.5 }}
-                  className="bg-white/85 rounded-xl p-6 border border-sky-100 shadow-sm"
-                >
-                  <h3 className="text-xl font-semibold mb-2">Bachelor of Technology</h3>
-                  <p className="text-blue-700 mb-2">Computer Science</p>
-                  <p className="text-gray-700">Vignan University - India</p>
-                </motion.div>
+              <PlatformBoard />
+            </Card>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card
+              id="observability"
+              eyebrow="Release confidence"
+              title="Datadog, after the failure"
+              meta="Logs, dashboards, and alerts in staging and production"
+            >
+              <ul className="space-y-2">
+                {signals.map((signal) => (
+                  <li key={`${signal.where}-${signal.kind}`} className="grid grid-cols-[92px_1fr] gap-3 rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-3">
+                    <div>
+                      <p className="text-[11px] tracking-[0.14em] uppercase text-[var(--muted)]">{signal.where}</p>
+                      <p className="font-serif text-xl">{signal.kind}</p>
+                    </div>
+                    <p className="self-center text-sm leading-relaxed text-[var(--muted)]">{signal.note}</p>
+                  </li>
+                ))}
+                  </ul>
+            </Card>
+            <Card
+              id="automation"
+              eyebrow="Suites that gate the build"
+              title="Automation in the pipeline"
+              meta="Selenium, services, Jenkins, TeamCity, Maven, GitHub"
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4">
+                  <p className="text-[11px] tracking-[0.16em] uppercase text-[var(--muted)]">UI suites</p>
+                  <p className="mt-2 font-serif text-2xl leading-tight">Selenium, JUnit, TestNG</p>
+                  <p className="mt-2 text-sm text-[var(--muted)]">Page Factory and data-driven patterns for high-availability apps.</p>
+                    </div>
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4">
+                  <p className="text-[11px] tracking-[0.16em] uppercase text-[var(--muted)]">Services</p>
+                  <p className="mt-2 font-serif text-2xl leading-tight">SOAP, REST, GraphQL</p>
+                  <p className="mt-2 text-sm text-[var(--muted)]">SoapUI, ReadyAPI, Postman, REST Assured, Groovy assertions.</p>
+                    </div>
+                  </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {["Jenkins", "TeamCity", "Maven", "GitHub", "Sauce Labs", "Selenium Grid"].map((tool) => (
+                  <span key={tool} className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">
+                    {tool}
+                  </span>
+                ))}
+                    </div>
+            </Card>
+                    </div>
+        </section>
+
+        <section aria-label="Earlier work" className="mt-16 space-y-4">
+          <p className="px-1 text-[11px] tracking-[0.22em] uppercase text-[var(--muted)]">Earlier · 2019 – 2025</p>
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Card
+              id="principal"
+              eyebrow="Frameworks from scratch"
+              title="Principal"
+              meta="SDET · Jan 2023 – Mar 2025"
+            >
+              <p className="font-serif text-5xl leading-none">60%</p>
+              <p className="mt-2 text-sm text-[var(--muted)]">Less time in regression after data-driven and keyword-driven Selenium suites.</p>
+              <ol className="mt-5 space-y-2">
+                {pipeline.map((job, index) => (
+                  <li key={job} className="flex items-center gap-3 text-sm">
+                    <span className="w-5 font-serif text-[var(--muted)]">{index + 1}</span>
+                    <span className="h-px flex-1 bg-[var(--line)]" />
+                    <span>{job}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-4 text-xs text-[var(--muted)]">Jenkins jobs for Guidewire Policy Center and Datahub. Grid on Chrome, Firefox, and Safari.</p>
+            </Card>
+            <Card
+              id="cognizant"
+              eyebrow="Mobile and services"
+              title="Cognizant"
+              meta="QA / Selenium · Sep 2020 – Jul 2022"
+            >
+              <div className="grid grid-cols-2 gap-2">
+                {["iOS", "Android"].map((platform) => (
+                  <div key={platform} className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4">
+                    <p className="font-serif text-3xl">{platform}</p>
+                    <p className="mt-1 text-xs text-[var(--muted)]">Appium · Cucumber · JavaScript</p>
+                  </div>
+                ))}
+                    </div>
+              <ul className="mt-4 space-y-2 text-sm">
+                {["REST", "SOAP", "XML"].map((kind) => (
+                  <li key={kind} className="flex justify-between border-b border-[var(--line)] py-2">
+                    <span>{kind}</span>
+                    <span className="text-[var(--muted)]">API coverage</span>
+                  </li>
+                ))}
+                  </ul>
+            </Card>
+            <Card
+              id="omega"
+              eyebrow="Hybrid framework"
+              title="Omega"
+              meta="QA Engineer – SDET · Jun 2019 – Aug 2020"
+            >
+              <p className="font-serif text-5xl leading-none">+40%</p>
+              <p className="mt-2 text-sm text-[var(--muted)]">Test coverage after a Selenium, TestNG, and Maven hybrid framework.</p>
+              <div className="mt-5 space-y-2 text-sm">
+                {["SQL Server and Oracle checks", "Safari, Firefox, IE, Chrome", "Defects tracked in JIRA"].map((item) => (
+                  <p key={item} className="rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2">
+                    {item}
+                  </p>
+                ))}
               </div>
-            </motion.section>
-          )}
+            </Card>
+          </div>
+        </section>
 
-          {activeTab === 'contact' && (
-            <motion.section
-              initial="hidden"
-              animate="visible"
-              variants={fadeIn}
-              className="mb-20 rounded-2xl border border-sky-100 bg-white/75 backdrop-blur-md shadow-lg p-6 md:p-8"
-            >
-              <h2 className="text-3xl font-bold mb-8 text-gray-900">Get In Touch</h2>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <motion.div 
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5 }}
-                  className="bg-white/85 rounded-xl p-6 border border-sky-100 shadow-sm"
-                >
-                  <h3 className="text-xl font-semibold mb-6">Contact Information</h3>
-                  <ul className="space-y-4">
-                    <li className="flex items-start">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3 text-blue-700 mt-1" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-                      </svg>
-                      <div>
-                        <p className="font-medium">Location</p>
-                        <p className="text-gray-700">Tempe, Arizona 85283</p>
+        {false && <>
+        <section id="experience" className="scroll-mt-24 pt-24">
+          <p className="text-[11px] tracking-[0.22em] uppercase text-[var(--muted)]">Experience</p>
+          <h2 className="mt-4 max-w-xl font-serif text-4xl tracking-tight md:text-5xl">The work, in full.</h2>
+          <div className="mt-10">
+            {roles.map((role) => (
+              <article key={role.title} className="grid gap-6 border-t border-[var(--line)] py-10 md:grid-cols-12">
+                <div className="md:col-span-4">
+                  <h3 className="font-serif text-3xl tracking-tight">{role.title}</h3>
+                  <p className="mt-2 text-sm">{role.org}</p>
+                  <p className="mt-1 text-sm text-[var(--muted)]">{role.dates}</p>
                       </div>
+                <ul className="md:col-span-8 space-y-3 text-[15px] leading-relaxed text-[var(--muted)]">
+                  {role.points.map((point) => (
+                    <li key={point} className="border-b border-[var(--line)] pb-3 last:border-0">
+                      {point}
                     </li>
-                    <li className="flex items-start">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3 text-blue-700 mt-1" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                        <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                      </svg>
-                      <div>
-                        <p className="font-medium">Email</p>
-                        <a href="mailto:pasamrenuka986@gmail.com" className="text-gray-700 hover:text-blue-700 transition-colors duration-200">
-                          pasamrenuka986@gmail.com
-                        </a>
+                  ))}
+                </ul>
+              </article>
+            ))}
                       </div>
-                    </li>
-                    <li className="flex items-start">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3 text-blue-700 mt-1" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-                      </svg>
-                      <div>
-                        <p className="font-medium">Phone</p>
-                        <a href="tel:+17793022692" className="text-gray-700 hover:text-blue-700 transition-colors duration-200">
-                          779-302-2692
-                        </a>
-                      </div>
-                    </li>
-                  </ul>
-                </motion.div>
-                
-                <motion.div 
-                  initial={{ opacity: 0, x: 30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5 }}
-                  className="bg-white/85 rounded-xl p-6 border border-sky-100 shadow-sm"
-                >
-                  <h3 className="text-xl font-semibold mb-6">Connect With Me</h3>
-                  <p className="text-gray-700 mb-6">I'm always open to new opportunities and connections. Feel free to reach out to me on LinkedIn!</p>
-                  
-                  <div className="flex flex-wrap gap-4">
-                    <motion.a
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      href="https://www.linkedin.com/in/renukapasam/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"/>
-                      </svg>
-                      Connect on LinkedIn
-                    </motion.a>
-                    <motion.a
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      href="/resume.pdf"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center px-6 py-3 bg-gray-800 hover:bg-gray-900 text-white font-medium rounded-lg transition-colors duration-200"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M4 3a2 2 0 012-2h5.586A2 2 0 0113 1.586l3.414 3.414A2 2 0 0117 6.414V17a2 2 0 01-2 2H6a2 2 0 01-2-2V3zm7 1.414V6h1.586L11 4.414zM8 9a1 1 0 100 2h4a1 1 0 100-2H8zm0 4a1 1 0 100 2h4a1 1 0 100-2H8z" clipRule="evenodd" />
-                      </svg>
-                      View Resume
-                    </motion.a>
-                  </div>
-                </motion.div>
+        </section>
+
+        <section id="skills" className="scroll-mt-24 pt-16">
+          <p className="text-[11px] tracking-[0.22em] uppercase text-[var(--muted)]">Skills</p>
+          <h2 className="mt-4 font-serif text-4xl tracking-tight md:text-5xl">The toolkit.</h2>
+          <div className="mt-8 overflow-hidden rounded-[28px] border border-[var(--line)]">
+            {skillGroups.map((group) => (
+              <div key={group.name} className="grid gap-2 border-b border-[var(--line)] bg-[var(--card)] px-5 py-4 last:border-0 md:grid-cols-[200px_1fr] md:px-6">
+                <p className="text-[11px] tracking-[0.16em] uppercase text-[var(--muted)]">{group.name}</p>
+                <p className="text-sm leading-relaxed">{group.items.join(" · ")}</p>
               </div>
-            </motion.section>
-          )}
+            ))}
+          </div>
+        </section>
+
+        <section className="pt-24">
+          <p className="text-[11px] tracking-[0.22em] uppercase text-[var(--muted)]">Principles</p>
+          <h2 className="mt-4 max-w-xl font-serif text-4xl tracking-tight md:text-5xl">How I hold a release.</h2>
+          <div className="mt-10 grid gap-px overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--line)] md:grid-cols-2">
+            {[
+              ["One owner across platforms", "Android, iOS, and macOS stay on the same standard when the same person has to sign off all three.", "#devices"],
+              ["Checkout is the product", "Cart, payment, activation, renewal, and refunds are the path customers actually feel.", "#checkout"],
+              ["Signals before opinions", "Datadog logs, dashboards, and alerts turn a red build into a cause.", "#observability"],
+              ["Frameworks before one-off scripts", "Page Factory, data-driven tests, and BDD keep the suite usable after the sprint that wrote it.", "#automation"],
+              ["The pipeline is the gate", "Jenkins, TeamCity, Maven, and GitHub make verification part of the build.", "#principal"],
+              ["The UI is not the data", "SQL on Oracle, PostgreSQL, SQL Server, and the rest is how a passing screen still gets proven.", "#experience"],
+            ].map(([title, body, href]) => (
+              <a key={title} href={href} className="bg-[var(--card)] p-6 transition-colors hover:bg-[var(--panel)]">
+                <h3 className="font-serif text-2xl tracking-tight">{title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{body}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section id="education" className="scroll-mt-24 pt-24">
+          <p className="text-[11px] tracking-[0.22em] uppercase text-[var(--muted)]">Education</p>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <article className="rounded-[28px] border border-[var(--line)] bg-[var(--card)] p-6">
+              <h2 className="font-serif text-3xl tracking-tight">Master of Science</h2>
+              <p className="mt-2">Computer Science</p>
+              <p className="mt-1 text-sm text-[var(--muted)]">Northern Illinois University, DeKalb, IL</p>
+            </article>
+            <article className="rounded-[28px] border border-[var(--line)] bg-[var(--card)] p-6">
+              <h2 className="font-serif text-3xl tracking-tight">Bachelor of Technology</h2>
+              <p className="mt-2">Computer Science</p>
+              <p className="mt-1 text-sm text-[var(--muted)]">Vignan University, India</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="contact" className="scroll-mt-24 pt-24">
+          <p className="text-[11px] tracking-[0.22em] uppercase text-[var(--muted)]">Contact</p>
+          <h2 className="mt-4 font-serif text-5xl tracking-tight md:text-6xl">Let&apos;s work together.</h2>
+          <a href="mailto:pasamrenuka986@gmail.com" className="mt-6 inline-block font-serif text-2xl underline decoration-[var(--line)] underline-offset-4 md:text-3xl">
+            pasamrenuka986@gmail.com
+          </a>
+          <p className="mt-4 text-sm text-[var(--muted)]">Tempe, AZ 85283 · <a href="tel:+17793022692">(779) 302-2692</a></p>
+          <p className="mt-6">
+            <a href="https://www.linkedin.com/in/renukapasam/" target="_blank" rel="noopener noreferrer" className="text-sm underline decoration-[var(--line)] underline-offset-4">
+              linkedin.com/in/renukapasam
+            </a>
+          </p>
+        </section>
+        </>}
         </main>
+
+      <footer className="border-t border-[var(--line)]">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-5 py-8 text-sm text-[var(--muted)] md:flex-row md:items-center md:justify-between md:px-8">
+          <p>© {new Date().getFullYear()} Renuka Reddy Pasam</p>
+          <nav className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Footer">
+            <a href="/work">Work</a>
+            <a href="/experience">Experience</a>
+            <a href="/skills">Skills</a>
+            <a href="/education">Education</a>
+            <a href="/contact">Contact</a>
+          </nav>
       </div>
+      </footer>
     </div>
   );
 }
