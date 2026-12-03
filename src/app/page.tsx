@@ -163,14 +163,20 @@ export default function Home() {
       </header>
 
       <main id="work" className="mx-auto max-w-[1120px] px-5 pb-24 md:px-8">
-        <section className="relative overflow-hidden pb-16 pt-16 md:pb-24 md:pt-28">
+        <section className="relative grid gap-12 overflow-hidden pb-16 pt-16 md:grid-cols-[1.25fr_0.75fr] md:items-end md:pb-24 md:pt-28">
           <div className="hero-orbit pointer-events-none absolute -right-28 -top-16 h-[420px] w-[420px] rounded-full opacity-70" />
           <div className="relative">
-          <p className="flex items-center gap-3 text-[11px] tracking-[0.22em] uppercase text-[var(--signal)]"><span className="h-px w-10 bg-[var(--signal)]" />Release confidence / 2026</p>
-          <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.9] tracking-[-0.045em] md:text-8xl">
-            I find the break<br /><span className="text-[var(--signal)]">before customers do.</span>
+            <p className="flex items-center gap-3 text-sm tracking-[0.18em] uppercase text-[var(--signal)] md:text-base"><span className="h-px w-10 bg-[var(--signal)]" />Senior QA Engineer / SDET</p>
+          <h1 className="mt-5 max-w-3xl font-serif text-3xl leading-[1.02] tracking-[-0.02em] md:text-5xl">
+             I build the quality systems<br /><span className="text-[var(--signal)]">that make releases safer.</span>
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--muted)] md:text-xl">
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--muted)] md:text-xl">
+              I turn product risk into a release plan the whole team can trust — connecting customer journeys, automation, observability, and the data behind every decision. My work sits where engineering quality meets business impact: finding the signal, designing the system, and helping teams ship with confidence.
+            </p>
+            <p className="hidden">
+             I am a Senior QA Engineer with 6+ years of experience designing test strategy, building automation frameworks, and improving release confidence for enterprise products. I lead end-to-end quality across mobile, desktop, web, APIs, and CI/CD at Gen Digital — covering Android, iOS, and macOS, plus observability, checkout, and e-store journeys for Norton, Avast, Avira, and AVG.
+           </p>
+           <p className="hidden">
             Senior QA engineer with 6+ years building automation, CI, and the checks around enterprise releases.
             At Gen Digital I am the only tester covering Android, iOS, and macOS — including checkout and e-store
             for Norton, Avast, Avira, and AVG.
@@ -191,8 +197,51 @@ export default function Home() {
             ))}
           </div>
           </div>
+           <aside className="relative rounded-[28px] border border-[var(--line)] bg-[var(--card)] p-5 md:mb-2 md:p-6">
+             <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
+               <p className="text-[11px] tracking-[0.18em] uppercase text-[var(--muted)]">Quality operating system</p>
+               <span className="h-2 w-2 rounded-full bg-[var(--signal)]" />
+             </div>
+             <div className="mt-5 space-y-4">
+               {[["01", "Discover", "Risk, requirements, acceptance criteria"], ["02", "Automate", "UI, API, mobile, data, performance"], ["03", "Observe", "Logs, dashboards, alerts, production signals"], ["04", "Release", "CI gates and customer-ready confidence"]].map(([number, title, body]) => (
+                 <div key={number} className="grid grid-cols-[32px_1fr] gap-3">
+                   <span className="font-serif text-lg text-[var(--signal)]">{number}</span>
+                   <div><p className="text-sm font-medium">{title}</p><p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">{body}</p></div>
+                 </div>
+               ))}
+             </div>
+           </aside>
         </section>
 
+        <section id="ownership" aria-label="Home overview" className="grid scroll-mt-24 gap-4 pb-12 md:grid-cols-3">
+          {[
+            ["Current scope", "Gen Digital · Android · iOS · macOS · web checkout"],
+            ["Core toolkit", "Selenium · Appium · Java · API testing · SQL · Jenkins"],
+            ["Hiring signal", "A QA leader who connects product risk to reliable releases."],
+          ].map(([title, body]) => (
+            <article key={title} className="rounded-[24px] border border-[var(--line)] bg-[var(--card)] p-5">
+              <p className="text-[11px] tracking-[0.18em] uppercase text-[var(--signal)]">{title}</p>
+              <p className="mt-4 text-sm leading-relaxed text-[var(--muted)]">{body}</p>
+            </article>
+          ))}
+        </section>
+
+        <section className="grid gap-4 border-t border-[var(--line)] py-12 md:grid-cols-[0.8fr_1.2fr] md:py-16">
+          <div>
+            <p className="text-[11px] tracking-[0.2em] uppercase text-[var(--signal)]">Why teams hire me</p>
+            <h2 className="mt-3 max-w-sm font-serif text-3xl leading-tight md:text-4xl">Quality is a product decision, not a final checkbox.</h2>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {["I translate risk into a test strategy teams can execute.", "I build frameworks that stay maintainable after launch.", "I use production signals to shorten the path from failure to fix.", "I communicate clearly with product, engineering, and stakeholders."].map((item, index) => (
+              <div key={item} className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
+                <span className="font-serif text-lg text-[var(--signal)]">0{index + 1}</span>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{item}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {false && <>
         <section aria-label="Selected work" className="space-y-4">
           <p className="px-1 text-[11px] tracking-[0.22em] uppercase text-[var(--muted)]">Gen Digital · 2025 – present</p>
 
@@ -372,6 +421,8 @@ export default function Home() {
           </div>
         </section>
 
+        </>}
+
         {false && <>
         <section id="experience" className="scroll-mt-24 pt-24">
           <p className="text-[11px] tracking-[0.22em] uppercase text-[var(--muted)]">Experience</p>
@@ -464,7 +515,12 @@ export default function Home() {
       <footer className="border-t border-[var(--line)]">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-5 py-8 text-sm text-[var(--muted)] md:flex-row md:items-center md:justify-between md:px-8">
           <p>© {new Date().getFullYear()} Renuka Reddy Pasam</p>
-          <nav className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Footer">
+             <div className="md:mr-auto md:pl-8">
+             <p className="text-[11px] tracking-[0.18em] uppercase text-[var(--signal)]">Let&apos;s get connected</p>
+             <a href="https://www.linkedin.com/in/renukapasam/" target="_blank" rel="noopener noreferrer" className="mt-2 block text-sm font-medium text-[var(--ink)] hover:text-[var(--signal)]">LinkedIn ↗</a>
+             <a href="mailto:pasamrenuka986@gmail.com" className="mt-1 block text-sm hover:text-[var(--signal)]">pasamrenuka986@gmail.com</a>
+           </div>
+           <nav className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Footer">
             <a href="/work">Work</a>
             <a href="/experience">Experience</a>
             <a href="/skills">Skills</a>
